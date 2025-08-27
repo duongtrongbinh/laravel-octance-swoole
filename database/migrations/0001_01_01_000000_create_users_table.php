@@ -13,12 +13,30 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->string('username')->unique();
             $table->string('password');
-            $table->rememberToken();
+            $table->string('token')->nullable();
+            $table->decimal('money', 15, 2)->default(0);
+            $table->enum('level', ['admin', 'daily', 'member'])->default('member');
+            $table->boolean('banned')->default(false);
+            $table->timestamp('createdate')->nullable();
+            $table->string('email')->unique()->nullable();
+            $table->string('ref')->nullable();
+            $table->decimal('ref_money', 15, 2)->default(0);
+            $table->boolean('daily')->default(false);
+            $table->string('otp')->nullable();
+            $table->string('ip')->nullable();
+            $table->string('user_agent')->nullable();
+            $table->string('device')->nullable();
+            $table->decimal('chietkhau', 5, 2)->default(0);
+            $table->string('time')->nullable();
+            $table->decimal('chitieu', 15, 2)->default(0);
+            $table->decimal('total_money', 15, 2)->default(0);
+            $table->string('phone')->nullable();
+            $table->string('fullname')->nullable();
+            $table->decimal('used_money', 15, 2)->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

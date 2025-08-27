@@ -1,0 +1,49 @@
+version: '3.9'
+
+services:
+    doithecaov2-app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+        - ${APP_PORT:-8000}:8000
+        volumes:
+        - .:/var/www/html
+        - ./docker/supervisord.d:/etc/supervisord.d
+        - ./docker/supervisord.d/schedule.conf:/etc/supervisor/conf.d/schedule.conf
+        - ./docker/supervisord.d/queue-worker.conf:/etc/supervisor/conf.d/queue-worker.conf
+        - ./docker/supervisord.d/laravel-octane.conf:/etc/supervisor/conf.d/laravel-octane.conf
+        # - ./docker/supervisord.d/laravel-reverb.conf:/etc/supervisor/conf.d/laravel-reverb.conf
+        - ./docker/supervisord.conf:/etc/supervisord.conf
+        depends_on:
+        - doithecaov2-db
+        - doithecaov2-redis
+        environment:
+        - TZ=${TZ:-Asia/Tokyo}
+        working_dir: ${WORK_DIR:-/var/www/html}
+        restart: always
+        entrypoint: [ "/usr/bin/supervisord", "-n", "-c",  "/etc/supervisord.conf" ]
+
+    doithecaov2-db:
+        image: postgres:17-alpine
+        ports:
+        - ${DB_PORT:-5432}:5432
+        environment:
+        - POSTGRES_DB=${DB_NAME:-doithecaov2-db}
+        - POSTGRES_USER=${DB_USER:-doithecaov2}
+        - POSTGRES_PASSWORD=${DB_PASS:-doithecaov2!db}
+        - TZ=${TZ:-Asia/Tokyo}
+        volumes:
+        - dbdata:/var/lib/postgresql/data
+        restart: always
+
+    doithecaov2-redis:
+        image: redis:alpine
+        volumes:
+            - redis-store:/data
+        ports:
+            - '${REDIS_PORT_DOCKER:-6379}:6379'
+
+volumes:
+  dbdata:
+  redis-store:
